@@ -30,10 +30,13 @@ button.danger { color:var(--err); }
 #msg { min-height:1.25rem; margin:0; }
 
 /* home page */
-.home { min-height:100vh; display:grid; place-items:center; padding:1.5rem; }
+.home { height:100vh; height:100dvh; display:grid; place-items:center; padding:1.5rem; }
 .topright { position:fixed; top:1rem; right:1rem; }
 button.small { padding:.35rem .8rem; font-size:.9rem; }
-.logo { width:min(60vw,280px); height:auto; }
+button.link { background:transparent; color:var(--ink); border:none; }
+button.link:hover { text-decoration:underline; }
+.logo { width:min(60vw,280px); height:auto; display:block; }
+body:has(.home) { overflow:hidden; }
 dialog { padding:0; border:none; background:transparent; color:var(--ink); }
 dialog::backdrop { background:rgba(0,0,0,.6); }
 .dialog-head { display:flex; justify-content:space-between; align-items:center; }

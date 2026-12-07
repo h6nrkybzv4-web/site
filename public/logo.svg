@@ -1,11 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="24 4 152 168" role="img" aria-label="Deer logo">
   <title>Deer logo</title>
   <style>
-    .mark { fill: #17332a; stroke: #17332a; }
+    .mark { fill: #e6e6e6; stroke: #e6e6e6; }
     .soft { opacity: .55; }
-    @media (prefers-color-scheme: dark) {
-      .mark { fill: #dde5dc; stroke: #dde5dc; }
-    }
   </style>
   <g class="mark">
     <!-- antlers -->

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 4 152 168" role="img" aria-label="Deer logo">
+  <title>Deer logo</title>
+  <style>
+    .mark { fill: #17332a; stroke: #17332a; }
+    .soft { opacity: .55; }
+    @media (prefers-color-scheme: dark) {
+      .mark { fill: #dde5dc; stroke: #dde5dc; }
+    }
+  </style>
+  <g class="mark">
+    <!-- antlers -->
+    <g fill="none" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter">
+      <path d="M93 84 L76 52 L76 14"/>
+      <path d="M76 52 L50 32"/>
+      <path d="M76 34 L58 20"/>
+      <path d="M107 84 L124 52 L124 14"/>
+      <path d="M124 52 L150 32"/>
+      <path d="M124 34 L142 20"/>
+    </g>
+    <!-- ears -->
+    <path stroke="none" d="M66 98 L32 82 L72 84 Z"/>
+    <path stroke="none" class="soft" d="M134 98 L168 82 L128 84 Z"/>
+    <!-- head: two facets -->
+    <path stroke="none" d="M100 168 L66 98 L100 78 Z"/>
+    <path stroke="none" class="soft" d="M100 168 L134 98 L100 78 Z"/>
+  </g>
+</svg>

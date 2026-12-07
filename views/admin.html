@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#2b2b2b">
-  <link rel="stylesheet" href="/style.css?v=7">
+  <link rel="stylesheet" href="/style.css?v=8">
   <title>Christopher M · Questions</title>
 </head>
 <body>
@@ -24,6 +24,15 @@
         <button type="button" id="cancel" class="btn ghost sm" hidden>Cancel edit</button>
       </div>
       <label class="field">Question <input class="input" name="text" maxlength="200" required placeholder="Type your question"></label>
+      <div class="field" role="group" aria-label="Sound">
+        <span>Sound (optional) · for guess-the-song questions</span>
+        <div id="songPicked" class="song picked" hidden></div>
+        <div id="songSearch" class="song-search">
+          <input class="input" id="songQuery" placeholder="Search a song or artist" autocomplete="off" enterkeyhint="search">
+          <button class="btn ghost" id="songGo" type="button">Search</button>
+        </div>
+        <ul id="songResults" class="song-results" hidden></ul>
+      </div>
       <div class="field" role="group" aria-label="Answers">
         <span>Answers · tap a letter to mark the correct one</span>
       <div class="answer-row">
@@ -58,7 +67,7 @@
       <ol id="list" class="qcards"></ol>
     </section>
   </main>
-  <script src="/live.js?v=2"></script>
-  <script src="/admin.js?v=2"></script>
+  <script src="/live.js?v=4"></script>
+  <script src="/admin.js?v=3"></script>
 </body>
 </html>

@@ -219,3 +219,57 @@ button.chip:hover { border-color: var(--err); color: var(--err); text-decoration
 .result.bad .title { color: var(--err); }
 .screen-url { font-size: 1.3rem; font-weight: 700; letter-spacing: .02em; overflow-wrap: anywhere; }
 .joinbox .muted { max-width: 22rem; }
+
+/* sound questions (editor) */
+.song-search { display: flex; gap: .5rem; }
+.song-search .input { flex: 1; }
+.song-results { list-style: none; margin: 0; padding: .3rem; display: flex; flex-direction: column; gap: .2rem; max-height: 320px; overflow-y: auto; background: var(--field); border: 1px solid #474747; border-radius: var(--radius); }
+.song-results li { padding: .2rem; }
+.song { display: flex; align-items: center; gap: .7rem; color: var(--ink); }
+.song.picked { background: var(--field); border: 1px solid var(--ok); border-radius: var(--radius); padding: .5rem; }
+.song img, .song-art { width: 48px; height: 48px; flex: none; border-radius: 6px; object-fit: cover; background: var(--surface-2); display: grid; place-items: center; }
+.song-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: .9rem; }
+.song-meta > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qcard-song { margin-top: -.3rem; }
+
+/* player photos */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.avatar { width: 64px; height: 64px; flex: none; border-radius: 50%; object-fit: cover; background: var(--surface-2); border: 2px solid rgba(255, 255, 255, .12); }
+.avatar.initials { display: inline-grid; place-items: center; font-weight: 700; font-size: 1.3rem; color: var(--ink); background: #444; }
+.avatar.sm { width: 32px; height: 32px; font-size: .75rem; border-width: 1px; }
+.avatar.lg { width: 96px; height: 96px; font-size: 2rem; border-width: 3px; }
+.people { display: flex; flex-wrap: wrap; gap: 1rem; min-height: 4rem; align-content: flex-start; justify-content: center; }
+.lobby-side .people { justify-content: flex-start; }
+.pcardx { display: flex; flex-direction: column; align-items: center; gap: .4rem; width: 92px; padding: .3rem; border: none; background: none; border-radius: 12px; animation: pop .25s ease-out; }
+.pcardx .pname { font-weight: 600; font-size: .9rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcardx.offline { opacity: .4; }
+.pcardx.me .avatar { border-color: var(--ink); }
+button.pcardx:hover .avatar { border-color: var(--err); opacity: .6; }
+button.pcardx:hover .pname { color: var(--err); text-decoration: line-through; }
+.small-people .pcardx { width: 76px; }
+.small-people .avatar { width: 52px; height: 52px; }
+.board .avatar { margin-right: -.2rem; }
+.phead .me { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.phead .me .nick { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* selfie step */
+.selfie { align-items: center; text-align: center; }
+.selfie .auth-head { width: 100%; }
+.selfie-preview { width: 200px; height: 200px; border-radius: 50%; object-fit: cover; border: 3px solid var(--ink); }
+.selfie-preview.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; border: 2px dashed var(--border-strong); color: var(--muted); cursor: pointer; }
+.selfie-preview .cam { font-size: 2.6rem; }
+.selfie-actions { display: flex; gap: .6rem; width: 100%; }
+.selfie-actions > * { flex: 1; cursor: pointer; }
+.linkbtn { background: none; border: none; color: var(--muted); font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; padding: .3rem; }
+.linkbtn:hover { color: var(--ink); }
+
+/* sound questions (game) */
+.now-playing { display: flex; align-items: center; justify-content: center; gap: .6rem; color: var(--muted); font-weight: 600; }
+.eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 18px; }
+.eq i { width: 4px; background: var(--ok); border-radius: 2px; animation: eq 1s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: .2s; } .eq i:nth-child(3) { animation-delay: .4s; }
+@keyframes eq { 0%, 100% { height: 4px; } 50% { height: 18px; } }
+.song.big { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: .7rem 1.1rem .7rem .7rem; }
+.song.big img, .song.big .song-art { width: 72px; height: 72px; border-radius: 8px; }
+.song.big .song-meta { font-size: 1.05rem; }
+.sound-btn.blocked { border-color: #ffe3a3; color: #ffe3a3; animation: pop .3s ease-out; }

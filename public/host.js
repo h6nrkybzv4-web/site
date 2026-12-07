@@ -28,6 +28,14 @@ function toast(text) {
   setTimeout(() => el.remove(), 3500);
 }
 
+// Player photo (selfie) or their initials when they skipped it.
+function avatar(p, size) {
+  const cls = 'avatar' + (size ? ' ' + size : '');
+  if (p.photo) return h('img', { class: cls, src: p.photo, alt: '', loading: 'lazy' });
+  const initials = p.nick.split(' ').map((w) => [...w][0] || '').join('').slice(0, 2).toUpperCase();
+  return h('span', { class: cls + ' initials', 'aria-hidden': 'true' }, initials || '?');
+}
+
 const openScreenBtn = (cls) => h('a', { class: 'btn ' + cls, href: '/screen', target: '_blank', rel: 'noopener' }, 'Open display screen ↗');
 
 function renderNoGame() {
@@ -55,11 +63,11 @@ function playerChips(s) {
   if (!s.players.length) return [h('p', { class: 'muted' }, 'Waiting for players to join…')];
   return s.players.map((p) => CONTROL
     ? h('button', {
-        class: 'chip' + (p.online ? '' : ' offline'),
+        class: 'pcardx' + (p.online ? '' : ' offline'),
         title: 'Remove ' + p.nick,
         onclick: () => { if (confirm('Remove ' + p.nick + ' from the game?')) send({ t: 'kick', id: p.id }); },
-      }, p.nick)
-    : h('span', { class: 'chip' + (p.online ? '' : ' offline') }, p.nick));
+      }, avatar(p), h('span', { class: 'pname' }, p.nick))
+    : h('span', { class: 'pcardx' + (p.online ? '' : ' offline') }, avatar(p), h('span', { class: 'pname' }, p.nick)));
 }
 
 function renderLobby(s) {
@@ -85,7 +93,7 @@ function renderLobby(s) {
         h('h2', { class: 'eyebrow' }, 'Players', h('span', { class: 'count' }, s.players.length)),
         h('span', { class: 'muted small' }, s.questionCount + (s.questionCount === 1 ? ' question' : ' questions')),
       ),
-      h('div', { class: 'chips' }, playerChips(s)),
+      h('div', { class: 'people' }, playerChips(s)),
       CONTROL && s.players.length > 0 && h('p', { class: 'muted small' }, 'Click a name to remove that player.'),
       CONTROL && h('button', { class: 'btn primary wide', disabled: !s.players.length || !s.questionCount, onclick: () => send({ t: 'start' }) }, 'Start game'),
       CONTROL && !s.questionCount && h('p', { class: 'muted small' }, 'Add questions on the Questions page first.'),
@@ -108,8 +116,24 @@ function answerTiles(q, counts) {
 
 const answeredText = (s) => [h('strong', {}, s.answered), ` / ${s.players.length} answered`];
 
+// Song info card shown on the reveal (and the "now playing" note while it plays).
+const songCard = (a) => h('div', { class: 'song big' },
+  a.artwork ? h('img', { src: a.artwork, alt: '', width: 72, height: 72 }) : h('span', { class: 'song-art' }, '♪'),
+  h('span', { class: 'song-meta' }, h('span', { class: 'eyebrow' }, 'The song was'), h('strong', {}, a.title), h('span', { class: 'muted' }, a.artist)),
+);
+
+function playClip(q) {
+  if (CONTROL || !q.audio || !q.audio.url) return;
+  const offset = Math.max(0, q.seconds - q.remainingMs / 1000); // join in at the right spot after a reload
+  sound.play(q.audio.url, offset).then((ok) => {
+    if (!ok) showSoundButton(true);
+    else if (soundBtn) soundBtn.hidden = true; // browser already allows sound
+  });
+}
+
 function renderQuestion(s) {
   const q = s.question;
+  playClip(q);
   const timer = h('div', { class: 'timer' });
   const ring = h('div', { class: 'ring' }, timer);
   app.replaceChildren(h('section', { class: 'qview' },
@@ -118,6 +142,8 @@ function renderQuestion(s) {
       h('p', { class: 'muted', id: 'answered' }, answeredText(s)),
     ),
     h('div', { class: 'qhead' }, h('h1', { class: 'qtext' }, q.text), ring),
+    q.audio && h('p', { class: 'now-playing' }, h('span', { class: 'eq' }, h('i'), h('i'), h('i')),
+      CONTROL ? 'Song is playing on the display screen' : 'Listen…'),
     answerTiles(q, null),
     CONTROL && h('div', { class: 'actions-row' }, h('button', { class: 'btn ghost', onclick: () => send({ t: 'next', from: step }) }, 'Stop timer')),
   ));
@@ -130,6 +156,7 @@ function renderQuestion(s) {
 function leaderboard(list, showGain) {
   return h('ol', { class: 'board' }, list.map((p, i) => h('li', {},
     h('span', { class: 'rank' }, i + 1),
+    avatar(p, 'sm'),
     h('span', { class: 'nick' }, p.nick),
     showGain && p.lastPoints ? h('span', { class: 'gain' }, '+' + p.lastPoints) : null,
     h('span', { class: 'score' }, p.score),
@@ -142,6 +169,7 @@ function renderReveal(s) {
   app.replaceChildren(h('section', { class: 'qview' },
     h('p', { class: 'eyebrow' }, `Question ${q.index + 1} of ${q.total}`),
     h('h1', { class: 'qtext' }, q.text),
+    q.audio && q.audio.title && songCard(q.audio),
     answerTiles(q, s.counts),
     h('div', { class: 'reveal-bottom' },
       h('div', {}, h('h2', { class: 'eyebrow' }, 'Top players'), leaderboard(s.leaderboard, true)),
@@ -153,6 +181,7 @@ function renderReveal(s) {
 function renderEnded(s) {
   const [first, second, third] = s.leaderboard;
   const step = (p, place) => p && h('div', { class: 'step p' + place },
+    avatar(p, 'lg'),
     h('span', { class: 'nick' }, p.nick),
     h('span', { class: 'score' }, p.score + ' pts'),
     h('div', { class: 'block' }, place),
@@ -189,10 +218,26 @@ function render(s) {
     lastKey = key;
   } else lastKey = '';
   stopTimer();
+  if (s.phase !== 'question') sound.stop();
   if (s.phase === 'lobby') renderLobby(s);
   else if (s.phase === 'question') renderQuestion(s);
   else if (s.phase === 'reveal') renderReveal(s);
   else renderEnded(s);
+}
+
+// Display screen: browsers need one click before a page may play sound.
+const soundBtn = document.querySelector('#soundBtn');
+function showSoundButton(blocked) {
+  if (!soundBtn) return;
+  soundBtn.hidden = false;
+  soundBtn.classList.toggle('blocked', !!blocked);
+  soundBtn.textContent = blocked ? '🔊 Click to play the song' : '🔊 Turn on sound';
+}
+if (soundBtn) {
+  showSoundButton(false);
+  soundBtn.addEventListener('click', () => {
+    sound.unlock().then(() => { soundBtn.hidden = true; }, () => showSoundButton(true));
+  });
 }
 
 if (endBtn) endBtn.addEventListener('click', async () => {
@@ -209,7 +254,7 @@ send = live({
   onStatus: (ok) => { conn.hidden = ok; },
   onMessage: (m) => {
     if (m.t === 'state') render(m);
-    else if (m.t === 'nogame') { stopTimer(); lastKey = ''; renderNoGame(); }
+    else if (m.t === 'nogame') { stopTimer(); sound.stop(); lastKey = ''; renderNoGame(); }
     else if (m.t === 'error') {
       if (m.msg === 'Not logged in') location.href = '/login';
       else toast(m.msg);

@@ -34,6 +34,27 @@ function save(questions) {
   fs.writeFileSync(tmp, JSON.stringify(questions, null, 2));
   fs.renameSync(tmp, DATA_FILE);
 }
+// Song clips come from Apple's free 30-second iTunes previews.
+const isAppleUrl = (u, hosts) => {
+  try {
+    const url = new URL(u);
+    return url.protocol === 'https:' && hosts.some((h) => url.hostname === h || url.hostname.endsWith('.' + h));
+  } catch { return false; }
+};
+function cleanAudio(a) {
+  if (a == null || a === '') return null;
+  if (typeof a !== 'object') return false;
+  const out = {
+    url: String(a.url ?? ''),
+    title: String(a.title ?? '').trim().slice(0, 200),
+    artist: String(a.artist ?? '').trim().slice(0, 200),
+    artwork: String(a.artwork ?? ''),
+  };
+  if (out.url.length > 600 || !isAppleUrl(out.url, ['apple.com', 'mzstatic.com'])) return false;
+  if (out.artwork && (out.artwork.length > 600 || !isAppleUrl(out.artwork, ['mzstatic.com']))) out.artwork = '';
+  return out;
+}
+
 function clean(b = {}) {
   const text = String(b.text ?? '').trim();
   const answers = Array.isArray(b.answers) ? b.answers.map((a) => String(a ?? '').trim()) : [];
@@ -43,7 +64,9 @@ function clean(b = {}) {
   if (answers.length !== 4 || answers.some((a) => !a || a.length > 100)) return null;
   if (!Number.isInteger(correct) || correct < 0 || correct > 3) return null;
   if (!Number.isInteger(seconds) || seconds < 5 || seconds > 120) return null;
-  return { text, answers, correct, seconds };
+  const audio = cleanAudio(b.audio);
+  if (audio === false) return null;
+  return audio ? { text, answers, correct, seconds, audio } : { text, answers, correct, seconds };
 }
 
 // --- app setup ---
@@ -55,6 +78,9 @@ app.use(helmet({
     directives: {
       // allow the page to open a WebSocket back to this same host
       connectSrc: ["'self'", (req) => `wss://${req.headers.host}`, (req) => `ws://${req.headers.host}`],
+      // song previews and album covers from Apple (iTunes)
+      mediaSrc: ["'self'", 'data:', 'https://*.apple.com', 'https://*.mzstatic.com'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://*.mzstatic.com'], // blob: = selfie preview on the phone
     },
   },
 }));
@@ -122,6 +148,31 @@ app.delete('/api/questions/:id', requireAuth, (req, res) => {
   if (next.length === all.length) return res.status(404).json({ error: 'Question not found' });
   save(next);
   res.json({ ok: true });
+});
+
+// --- song search for sound questions (admin only) ---
+// Uses Apple's public iTunes Search API: free, no key, 30-second previews.
+app.get('/api/music/search', requireAuth, async (req, res) => {
+  const q = String(req.query.q || '').trim().slice(0, 100);
+  if (!q) return res.json([]);
+  try {
+    const url = 'https://itunes.apple.com/search?media=music&entity=song&limit=12&term=' + encodeURIComponent(q);
+    const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error('iTunes ' + r.status);
+    const data = await r.json();
+    const songs = (data.results || [])
+      .map((t) => cleanAudio({
+        url: t.previewUrl,
+        title: t.trackName,
+        artist: t.artistName,
+        artwork: String(t.artworkUrl100 || '').replace('100x100bb', '300x300bb'),
+      }))
+      .filter(Boolean);
+    res.json(songs);
+  } catch (err) {
+    console.error('Song search failed:', err.message);
+    res.status(502).json({ error: 'Song search is not available right now. Try again in a moment.' });
+  }
 });
 
 // --- pages ---

@@ -11,6 +11,7 @@ const screenUrl = location.origin + '/screen';
 let stopTimer = () => {};
 let lastKey = '';
 let phase = null;
+let step = null; // e.g. "question:2", sent back with Next so a double-click can't skip a question
 let send;
 
 const fmtPin = (pin) => pin.slice(0, 3) + ' ' + pin.slice(3);
@@ -118,7 +119,7 @@ function renderQuestion(s) {
     ),
     h('div', { class: 'qhead' }, h('h1', { class: 'qtext' }, q.text), ring),
     answerTiles(q, null),
-    CONTROL && h('div', { class: 'actions-row' }, h('button', { class: 'btn ghost', onclick: () => send({ t: 'next' }) }, 'Stop timer')),
+    CONTROL && h('div', { class: 'actions-row' }, h('button', { class: 'btn ghost', onclick: () => send({ t: 'next', from: step }) }, 'Stop timer')),
   ));
   stopTimer = countdown(timer, q.remainingMs, (left) => {
     ring.style.setProperty('--p', (left / (q.seconds * 1000)) * 100);
@@ -144,7 +145,7 @@ function renderReveal(s) {
     answerTiles(q, s.counts),
     h('div', { class: 'reveal-bottom' },
       h('div', {}, h('h2', { class: 'eyebrow' }, 'Top players'), leaderboard(s.leaderboard, true)),
-      CONTROL && h('button', { class: 'btn primary', onclick: () => send({ t: 'next' }) }, last ? 'Show final results' : 'Next question →'),
+      CONTROL && h('button', { class: 'btn primary', onclick: () => send({ t: 'next', from: step }) }, last ? 'Show final results' : 'Next question →'),
     ),
   ));
 }
@@ -171,10 +172,11 @@ function renderEnded(s) {
 
 function render(s) {
   phase = s.phase;
+  step = s.step;
   pinTag.textContent = 'PIN ' + fmtPin(s.pin);
   if (endBtn) {
-    endBtn.hidden = s.phase === 'ended';
-    endBtn.textContent = s.phase === 'lobby' ? 'Close game' : 'End game';
+    endBtn.hidden = false;
+    endBtn.textContent = s.phase === 'lobby' || s.phase === 'ended' ? 'Close game' : 'End game';
   }
   // While a question runs, only update the answered count so the timer doesn't restart.
   if (s.phase === 'question') {
@@ -194,8 +196,8 @@ function render(s) {
 }
 
 if (endBtn) endBtn.addEventListener('click', async () => {
-  if (phase === 'lobby') {
-    if (!confirm('Close this game? Players in the lobby will be sent away.')) return;
+  if (phase === 'lobby' || phase === 'ended') {
+    if (!confirm(phase === 'lobby' ? 'Close this game? Players in the lobby will be sent away.' : 'Close this game? The display screen goes back to the logo.')) return;
     await fetch('/api/game', { method: 'DELETE' });
   } else if (confirm('End the game now and show the final results?')) {
     send({ t: 'finish' });

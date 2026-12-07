@@ -221,7 +221,11 @@ send = live({
   onOpen: (s) => {
     const token = savedToken();
     if (token) s({ t: 'rejoin', pin, token });
-    else if (!['join', 'selfie', 'message', 'ended'].includes(screen)) renderJoin(); // don't wipe what they've entered
+    else if (screen === 'join' || screen === 'selfie') {
+      // Keep what they've entered, but make the buttons usable again
+      // (a "Join" tap may have been lost while the connection was down).
+      app.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+    } else if (screen !== 'message' && screen !== 'ended') renderJoin();
   },
   onStatus: (ok) => { conn.hidden = ok; },
   onMessage: (m) => {

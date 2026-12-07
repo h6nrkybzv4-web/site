@@ -165,7 +165,7 @@ button.chip:hover { border-color: var(--err); color: var(--err); text-decoration
 .ring { --p: 100; width: 96px; height: 96px; flex: none; border-radius: 50%; display: grid; place-items: center;
   background: conic-gradient(var(--ink) calc(var(--p) * 1%), var(--surface-2) 0); }
 .ring.low { background: conic-gradient(var(--err) calc(var(--p) * 1%), var(--surface-2) 0); }
-.timer { width: 80px; height: 80px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.timer { width: 80px; height: 80px; border-radius: 50%; background: var(--timer-bg, var(--bg)); display: grid; place-items: center; font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
 .tile { position: relative; overflow: hidden; display: flex; align-items: center; gap: 1rem; min-height: 5.5rem; padding: 1rem 1.2rem; border-radius: 14px; border: none;
   color: #fff; font-size: clamp(1rem, 2.2vw, 1.4rem); font-weight: 600; text-align: left; overflow-wrap: anywhere; transition: opacity .2s, transform .1s; }
@@ -235,7 +235,7 @@ button.chip:hover { border-color: var(--err); color: var(--err); text-decoration
 /* player photos */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .avatar { width: 64px; height: 64px; flex: none; border-radius: 50%; object-fit: cover; background: var(--surface-2); border: 2px solid rgba(255, 255, 255, .12); }
-.avatar.initials { display: inline-grid; place-items: center; font-weight: 700; font-size: 1.3rem; color: var(--ink); background: #444; }
+.avatar.initials { display: inline-grid; place-items: center; font-weight: 700; font-size: 1.3rem; color: var(--ink); background: var(--initials-bg, #444); }
 .avatar.sm { width: 32px; height: 32px; font-size: .75rem; border-width: 1px; }
 .avatar.lg { width: 96px; height: 96px; font-size: 2rem; border-width: 3px; }
 .people { display: flex; flex-wrap: wrap; gap: 1rem; min-height: 4rem; align-content: flex-start; justify-content: center; }
@@ -273,3 +273,84 @@ button.pcardx:hover .pname { color: var(--err); text-decoration: line-through; }
 .song.big img, .song.big .song-art { width: 72px; height: 72px; border-radius: 8px; }
 .song.big .song-meta { font-size: 1.05rem; }
 .sound-btn.blocked { border-color: #ffe3a3; color: #ffe3a3; animation: pop .3s ease-out; }
+
+/* ===== Colorful theme for the game (display screen + phones). Admin pages stay dark. ===== */
+body.colorful {
+  --bg: #241a5c;
+  --surface: rgba(255, 255, 255, .10);
+  --surface-2: rgba(255, 255, 255, .16);
+  --field: rgba(10, 6, 40, .35);
+  --border: rgba(255, 255, 255, .16);
+  --border-strong: rgba(255, 255, 255, .32);
+  --muted: rgba(255, 255, 255, .72);
+  --ink: #fff;
+  --timer-bg: #2b1e6b;
+  --initials-bg: linear-gradient(135deg, #ff7aa8, #8a6dff);
+  background: linear-gradient(150deg, #1d1650 0%, #3a1c7a 45%, #5a1f78 75%, #1c3d7a 100%) fixed;
+  position: relative;
+  isolation: isolate;
+}
+/* slowly drifting color glows */
+body.colorful::before {
+  content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(35% 35% at 20% 25%, rgba(255, 92, 160, .35), transparent 70%),
+    radial-gradient(30% 30% at 80% 20%, rgba(40, 210, 200, .28), transparent 70%),
+    radial-gradient(40% 40% at 70% 85%, rgba(255, 170, 60, .22), transparent 70%),
+    radial-gradient(35% 35% at 15% 90%, rgba(110, 90, 255, .35), transparent 70%);
+  filter: blur(20px);
+  animation: drift 24s ease-in-out infinite alternate;
+}
+@keyframes drift { to { transform: translate(4%, -3%) rotate(6deg) scale(1.08); } }
+body.colorful .panel, body.colorful .board li, body.colorful .song.big {
+  background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .18);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+body.colorful .panel { box-shadow: 0 24px 60px rgba(10, 0, 40, .45); }
+body.colorful .topbar { border-bottom-color: rgba(255, 255, 255, .12); background: rgba(20, 10, 60, .25); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+body.colorful .btn.primary { background: #fff; color: #2a1a66; }
+body.colorful .btn.primary:hover:not(:disabled) { background: #ffe9f3; }
+body.colorful .input { background: rgba(10, 6, 40, .35); border-color: rgba(255, 255, 255, .25); }
+body.colorful .input:focus-visible { border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .2); }
+body.colorful .tile { box-shadow: 0 8px 24px rgba(10, 0, 40, .35); }
+body.colorful .pq .tile { box-shadow: 0 6px 0 rgba(10, 0, 40, .35), 0 10px 24px rgba(10, 0, 40, .3); }
+body.colorful .pq .tile.picked, body.colorful .tile.right { box-shadow: inset 0 0 0 5px #fff, 0 8px 24px rgba(10, 0, 40, .35); }
+body.colorful .tile.dim { opacity: .28; }
+body.colorful .ring { background: conic-gradient(#fff calc(var(--p) * 1%), rgba(255, 255, 255, .15) 0); }
+body.colorful .ring.low { background: conic-gradient(#ff8fa3 calc(var(--p) * 1%), rgba(255, 255, 255, .15) 0); }
+body.colorful .ptimer { background: #fff; color: #2a1a66; }
+body.colorful .ptimer.low { background: #ff8fa3; }
+body.colorful .bigpin { background: linear-gradient(90deg, #fff, #ffd6ea); -webkit-background-clip: text; background-clip: text; color: transparent; }
+body.colorful .count { background: #fff; color: #2a1a66; }
+body.colorful .avatar { border-color: rgba(255, 255, 255, .6); box-shadow: 0 4px 14px rgba(10, 0, 40, .35); }
+body.colorful .step .block { background: rgba(255, 255, 255, .16); color: #fff; backdrop-filter: blur(10px); }
+body.colorful .step.p1 .block { background: linear-gradient(180deg, #ffd66b, #f4a81d); color: #4a2a00; }
+body.colorful .step.p2 .block { background: linear-gradient(180deg, #e9eef7, #b9c3d6); color: #2b3448; }
+body.colorful .step.p3 .block { background: linear-gradient(180deg, #f1b48a, #c97b4a); color: #4a2410; }
+body.colorful .eq i { background: #7ff0d8; }
+body.colorful .gain { color: #8dffcf; }
+body.colorful .result.good .title { color: #8dffcf; }
+body.colorful .result.bad .title { color: #ffb3c1; }
+body.colorful .phead .score { background: rgba(255, 255, 255, .16); }
+body.colorful .selfie-preview { border-color: #fff; }
+body.colorful .qr { box-shadow: 0 10px 30px rgba(10, 0, 40, .4); }
+
+/* ===== Answer colors: bright and bold (used in the game and the editor) ===== */
+:root { --a0: #11c9b6; --a1: #7b52ff; --a2: #ff3b7a; --a3: #ffbe1a; }
+.c0 { background: linear-gradient(140deg, #2ee6cf, #00a593); }
+.c1 { background: linear-gradient(140deg, #9a7bff, #5a2df0); }
+.c2 { background: linear-gradient(140deg, #ff6a9a, #e8145a); }
+.c3 { background: linear-gradient(140deg, #ffd54a, #ffa800); color: #3d2600 !important; }
+.tile { text-shadow: 0 1px 2px rgba(0, 0, 0, .22); }
+.tile.c3 { text-shadow: none; }
+.tile.c3 .letter { background: rgba(61, 38, 0, .14); }
+.correct-pick span.c3 { color: #3d2600; }
+
+/* bigger answer boxes */
+.tiles { gap: 1.1rem; }
+.tile { min-height: 7.5rem; padding: 1.3rem 1.5rem; border-radius: 18px; font-size: clamp(1.2rem, 2.6vw, 1.9rem); font-weight: 700; }
+.tile .letter { width: 2.8rem; height: 2.8rem; font-size: 1.3rem; border-radius: 10px; }
+.pq .tiles { min-height: 62vh; gap: .8rem; }
+.pq .tile { font-size: clamp(1.15rem, 5vw, 1.45rem); padding: 1rem .8rem; border-radius: 22px; }
+.pq .tile .letter { font-size: clamp(3rem, 15vw, 4.2rem); }
+.pq .tile.c3 .letter { background: none; }

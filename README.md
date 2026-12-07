@@ -3,11 +3,11 @@
 Log in as the admin, write quiz questions (question, 4 answers, correct answer, time limit), then run a live game that players join from their phones.
 
 ## How a game works
-1. On the Questions page click **Start game**. The host screen (`/host`) opens with a QR code and a 6-digit PIN. Put it on a big screen.
-2. Players scan the QR code (or open `/join` and type the PIN), pick a nickname and land in the lobby, where everyone can see who has joined. Click a name on the host screen to remove someone.
-3. Click **Start game**. Each question shows on the host screen and on the phones with a countdown. The question ends when time runs out or everyone has answered.
+1. On the Questions page click **Start game**. This opens **Game control** (`/host`, admin only) on your own laptop or phone. It has the buttons but no QR code.
+2. Open the **display screen** (`/screen`) on the projector or TV. It needs no login, has no buttons and follows the game by itself, showing the QR code, PIN, lobby, questions and results. Players scan the QR code (or open `/join` and type the PIN), pick a nickname and land in the lobby, where everyone can see who has joined. On Game control, click a name to remove someone.
+3. Click **Start game** on Game control. Each question shows on the display screen and on the phones with a countdown. The question ends when time runs out or everyone has answered.
 4. Scoring: a correct answer is worth 500–1000 points depending on speed (1000 for an instant answer, 500 at the last second). Wrong or no answer: 0.
-5. After each question the host sees the answer counts and the top 5; phones show correct/wrong, points and rank. **Next question** moves on, and the last one shows the final podium.
+5. After each question the display screen shows the answer counts and the top 5; phones show correct/wrong, points and rank. **Next question** moves on, and the last one shows the final podium.
 
 Phones that lose connection (screen lock, switching apps) reconnect by themselves and keep their score. A game lives in server memory, so restarting or redeploying the server ends it.
 

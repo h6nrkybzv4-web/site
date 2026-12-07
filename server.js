@@ -132,6 +132,7 @@ app.get('/login', (req, res) =>
   req.session.admin ? res.redirect('/admin') : res.sendFile(path.join(__dirname, 'views', 'login.html')));
 app.get('/host', (req, res) =>
   req.session.admin ? res.sendFile(path.join(__dirname, 'views', 'host.html')) : res.redirect('/login'));
+app.get('/screen', (req, res) => res.sendFile(path.join(__dirname, 'views', 'screen.html')));
 app.get('/join', (req, res) => res.sendFile(path.join(__dirname, 'views', 'play.html')));
 app.use(express.static(path.join(__dirname, 'public')));
 

@@ -217,3 +217,5 @@ button.chip:hover { border-color: var(--err); color: var(--err); text-decoration
 .ptimer.low { background: var(--err); }
 .result.good .title { color: var(--ok); }
 .result.bad .title { color: var(--err); }
+.screen-url { font-size: 1.3rem; font-weight: 700; letter-spacing: .02em; overflow-wrap: anywhere; }
+.joinbox .muted { max-width: 22rem; }

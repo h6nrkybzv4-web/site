@@ -93,6 +93,7 @@ app.post('/api/login', loginLimiter, requireJson, async (req, res) => {
     res.json({ ok: true });
   });
 });
+app.get('/api/me', (req, res) => res.json({ admin: !!req.session.admin }));
 app.post('/api/logout', (req, res) => {
   req.session.destroy(() => { res.clearCookie('sid'); res.json({ ok: true }); });
 });

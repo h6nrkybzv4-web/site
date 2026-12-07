@@ -2,40 +2,63 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>Questions</title>
-  <link rel="stylesheet" href="/style.css?v=5">
+  <meta name="theme-color" content="#2b2b2b">
+  <link rel="stylesheet" href="/style.css?v=6">
+  <title>Christopher M · Questions</title>
 </head>
 <body>
-  <header class="bar">
-    <h1>Quiz questions</h1>
-    <div class="row">
-      <button id="startGame" type="button">Start game</button>
-      <button id="logout" class="ghost" type="button">Log out</button>
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/logo.svg?v=1" alt="" width="28" height="28"> Questions</a>
+    <span class="spacer"></span>
+    <div class="actions">
+      <button id="startGame" class="btn primary" type="button">Start game</button>
+      <button id="logout" class="btn ghost" type="button">Log out</button>
     </div>
   </header>
   <main class="admin">
-    <form id="qform" class="card">
-      <h2 id="formTitle">New question</h2>
-      <label>Question <input name="text" maxlength="200" required></label>
-      <p class="hint">Fill in four answers and select the circle next to the correct one.</p>
-      <div class="ans"><input type="radio" name="correct" value="0" aria-label="Answer 1 is correct" required><input name="a0" maxlength="100" placeholder="Answer 1" aria-label="Answer 1" required></div>
-      <div class="ans"><input type="radio" name="correct" value="1" aria-label="Answer 2 is correct"><input name="a1" maxlength="100" placeholder="Answer 2" aria-label="Answer 2" required></div>
-      <div class="ans"><input type="radio" name="correct" value="2" aria-label="Answer 3 is correct"><input name="a2" maxlength="100" placeholder="Answer 3" aria-label="Answer 3" required></div>
-      <div class="ans"><input type="radio" name="correct" value="3" aria-label="Answer 4 is correct"><input name="a3" maxlength="100" placeholder="Answer 4" aria-label="Answer 4" required></div>
-      <label>Time limit (seconds) <input name="seconds" type="number" min="5" max="120" value="20" required></label>
-      <div class="row">
-        <button type="submit">Save question</button>
-        <button type="button" id="cancel" class="ghost" hidden>Cancel edit</button>
+    <form id="qform" class="panel editor">
+      <div class="editor-head">
+        <h2 id="formTitle" class="eyebrow">New question</h2>
+        <button type="button" id="cancel" class="btn ghost sm" hidden>Cancel edit</button>
       </div>
-      <p id="msg" role="status"></p>
+      <label class="field">Question <input class="input" name="text" maxlength="200" required placeholder="Type your question"></label>
+      <div class="field" role="group" aria-label="Answers">
+        <span>Answers · tap a letter to mark the correct one</span>
+      <div class="answer-row">
+        <label class="correct-pick" title="Mark A as correct"><input type="radio" name="correct" value="0" aria-label="Answer A is correct" required><span class="c0">A</span></label>
+        <input class="input" name="a0" maxlength="100" placeholder="Answer A" aria-label="Answer A" required>
+      </div>
+      <div class="answer-row">
+        <label class="correct-pick" title="Mark B as correct"><input type="radio" name="correct" value="1" aria-label="Answer B is correct" ><span class="c1">B</span></label>
+        <input class="input" name="a1" maxlength="100" placeholder="Answer B" aria-label="Answer B" required>
+      </div>
+      <div class="answer-row">
+        <label class="correct-pick" title="Mark C as correct"><input type="radio" name="correct" value="2" aria-label="Answer C is correct" ><span class="c2">C</span></label>
+        <input class="input" name="a2" maxlength="100" placeholder="Answer C" aria-label="Answer C" required>
+      </div>
+      <div class="answer-row">
+        <label class="correct-pick" title="Mark D as correct"><input type="radio" name="correct" value="3" aria-label="Answer D is correct" ><span class="c3">D</span></label>
+        <input class="input" name="a3" maxlength="100" placeholder="Answer D" aria-label="Answer D" required>
+      </div>
+      </div>
+      <label class="field">Time limit
+        <span class="seconds-row"><input class="input" name="seconds" type="number" min="5" max="120" value="20" required> <span class="muted">seconds (5–120)</span></span>
+      </label>
+      <div class="form-actions">
+        <button class="btn primary" type="submit">Save question</button>
+        <p id="msg" class="status" role="status"></p>
+      </div>
     </form>
     <section>
-      <h2>Your questions (<span id="count">0</span>)</h2>
-      <ol id="list" class="qlist"></ol>
+      <div class="list-head">
+        <h2 class="eyebrow">Your questions <span id="count" class="count">0</span></h2>
+      </div>
+      <ol id="list" class="qcards"></ol>
     </section>
   </main>
-  <script src="/admin.js"></script>
+  <script src="/live.js?v=2"></script>
+  <script src="/admin.js?v=2"></script>
 </body>
 </html>

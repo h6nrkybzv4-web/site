@@ -2,19 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>Log in</title>
-  <link rel="stylesheet" href="/style.css?v=5">
+  <meta name="theme-color" content="#2b2b2b">
+  <link rel="stylesheet" href="/style.css?v=6">
+  <title>Christopher M · Log in</title>
 </head>
-<body class="center">
-  <form id="login" class="auth">
+<body class="center-page">
+  <a class="backlink back" href="/">← Home</a>
+  <form id="login" class="panel auth">
     <div class="auth-head"><h1>Log in</h1></div>
-    <label>Username <input name="username" autocomplete="username" required autofocus></label>
-    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-    <button type="submit">Log in</button>
+    <label class="field">Username <input class="input" name="username" autocomplete="username" autocapitalize="none" required autofocus></label>
+    <label class="field">Password <input class="input" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary" type="submit">Log in</button>
     <p id="err" class="error" role="alert"></p>
   </form>
-  <script src="/login.js"></script>
+  <script src="/login.js?v=2"></script>
 </body>
 </html>

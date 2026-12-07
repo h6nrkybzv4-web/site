@@ -1,8 +1,8 @@
 {
   "name": "quiz-app",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Kahoot-style quiz app: admin login and question editor",
+  "description": "Live quiz game: question editor, QR join from phones, timed scoring",
   "main": "server.js",
   "engines": {
     "node": ">=20"

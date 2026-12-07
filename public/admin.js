@@ -8,8 +8,8 @@ let editingId = null;
 async function api(url, opts = {}) {
   const res = await fetch(url, {
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json' },
     ...opts,
+    headers: opts.body ? { 'Content-Type': 'application/json' } : {},
   });
   if (res.status === 401) { location.href = '/login'; throw new Error('Not logged in'); }
   const data = await res.json().catch(() => ({}));
@@ -17,9 +17,12 @@ async function api(url, opts = {}) {
   return data;
 }
 
+let flashTimer;
 function flash(text, isError = false) {
   msg.textContent = text;
-  msg.className = isError ? 'error' : 'ok';
+  msg.className = 'status ' + (isError ? 'err' : 'ok');
+  clearTimeout(flashTimer);
+  if (text && !isError) flashTimer = setTimeout(() => { msg.textContent = ''; }, 2500);
 }
 
 function resetForm() {
@@ -27,6 +30,7 @@ function resetForm() {
   editingId = null;
   $('#formTitle').textContent = 'New question';
   $('#cancel').hidden = true;
+  render();
 }
 
 function startEdit(q) {
@@ -37,45 +41,40 @@ function startEdit(q) {
   form.elements.seconds.value = q.seconds;
   $('#formTitle').textContent = 'Edit question';
   $('#cancel').hidden = false;
-  form.scrollIntoView({ behavior: 'smooth' });
+  flash('');
+  render();
+  form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  form.elements.text.focus({ preventScroll: true });
+}
+
+async function remove(q) {
+  if (!confirm('Delete this question?\n\n' + q.text)) return;
+  try {
+    await api('/api/questions/' + q.id, { method: 'DELETE' });
+    questions = questions.filter((x) => x.id !== q.id);
+    if (editingId === q.id) resetForm(); else render();
+  } catch (e) { flash(e.message, true); }
 }
 
 function render() {
-  list.replaceChildren();
   $('#count').textContent = questions.length;
-  for (const q of questions) {
-    const li = document.createElement('li');
-    const title = document.createElement('strong');
-    title.textContent = q.text;
-    const answers = document.createElement('ul');
-    q.answers.forEach((a, i) => {
-      const item = document.createElement('li');
-      item.textContent = a;
-      if (i === q.correct) item.className = 'correct';
-      answers.append(item);
-    });
-    const meta = document.createElement('small');
-    meta.textContent = q.seconds + ' seconds';
-    const edit = document.createElement('button');
-    edit.type = 'button'; edit.className = 'ghost'; edit.textContent = 'Edit';
-    edit.addEventListener('click', () => startEdit(q));
-    const del = document.createElement('button');
-    del.type = 'button'; del.className = 'ghost danger'; del.textContent = 'Delete';
-    del.addEventListener('click', async () => {
-      if (!confirm('Delete this question?')) return;
-      try {
-        await api('/api/questions/' + q.id, { method: 'DELETE' });
-        questions = questions.filter((x) => x.id !== q.id);
-        if (editingId === q.id) resetForm();
-        render();
-      } catch (e) { flash(e.message, true); }
-    });
-    const row = document.createElement('div');
-    row.className = 'row';
-    row.append(edit, del);
-    li.append(title, answers, meta, row);
-    list.append(li);
+  if (!questions.length) {
+    list.replaceChildren(h('li', { class: 'empty muted' }, 'No questions yet. Write your first one on the left.'));
+    return;
   }
+  list.replaceChildren(...questions.map((q, n) => h('li', { class: 'qcard' + (q.id === editingId ? ' editing' : '') },
+    h('div', { class: 'qcard-top' },
+      h('span', { class: 'qcard-num' }, n + 1),
+      h('span', { class: 'qcard-text' }, q.text),
+      h('span', { class: 'qcard-time' }, q.seconds + ' s'),
+    ),
+    h('ul', { class: 'mini-answers' }, q.answers.map((a, i) => h('li', { class: i === q.correct ? 'right' : '' },
+      h('span', { class: 'letter c' + i }, LETTERS[i]), h('span', {}, a)))),
+    h('div', { class: 'qcard-actions' },
+      h('button', { type: 'button', class: 'btn ghost sm', onclick: () => startEdit(q) }, 'Edit'),
+      h('button', { type: 'button', class: 'btn ghost sm danger', onclick: () => remove(q) }, 'Delete'),
+    ),
+  )));
 }
 
 form.addEventListener('submit', async (e) => {
@@ -87,6 +86,8 @@ form.addEventListener('submit', async (e) => {
     correct: Number(f.get('correct')),
     seconds: Number(f.get('seconds')),
   };
+  const button = form.querySelector('button[type=submit]');
+  button.disabled = true;
   try {
     if (editingId) {
       const updated = await api('/api/questions/' + editingId, { method: 'PUT', body: JSON.stringify(body) });
@@ -95,29 +96,27 @@ form.addEventListener('submit', async (e) => {
       questions.push(await api('/api/questions', { method: 'POST', body: JSON.stringify(body) }));
     }
     resetForm();
-    render();
     flash('Saved.');
+    form.elements.text.focus();
   } catch (err) { flash(err.message, true); }
+  button.disabled = false;
 });
 
 $('#cancel').addEventListener('click', () => { resetForm(); flash(''); });
+
 $('#logout').addEventListener('click', async () => {
   await fetch('/api/logout', { method: 'POST' });
   location.href = '/';
 });
 
-api('/api/questions').then((q) => { questions = q; render(); }).catch((e) => flash(e.message, true));
-
 $('#startGame').addEventListener('click', async () => {
   try {
     const g = await api('/api/game');
-    if (g.active && g.phase !== 'ended') {
-      // a game is already running: go back to it instead of replacing it
-      location.href = '/host';
-      return;
-    }
+    if (g.active && g.phase !== 'ended') { location.href = '/host'; return; } // resume the running game
     if (!questions.length) { flash('Add at least one question before starting a game.', true); return; }
     await api('/api/game', { method: 'POST' });
     location.href = '/host';
   } catch (e) { flash(e.message, true); }
 });
+
+api('/api/questions').then((q) => { questions = q; render(); }).catch((e) => flash(e.message, true));

@@ -1,6 +1,15 @@
-# Quiz app (step 1: admin login + question editor)
+# Quiz app
 
-Log in as the admin, then add, edit, and delete quiz questions (question, 4 answers, correct answer, time limit). The live game (WebSockets, player join codes, scoring) is the next step.
+Log in as the admin, write quiz questions (question, 4 answers, correct answer, time limit), then run a live game that players join from their phones.
+
+## How a game works
+1. On the Questions page click **Start game**. The host screen (`/host`) opens with a QR code and a 6-digit PIN. Put it on a big screen.
+2. Players scan the QR code (or open `/join` and type the PIN), pick a nickname and land in the lobby, where everyone can see who has joined. Click a name on the host screen to remove someone.
+3. Click **Start game**. Each question shows on the host screen and on the phones with a countdown. The question ends when time runs out or everyone has answered.
+4. Scoring: a correct answer is worth 500–1000 points depending on speed (1000 for an instant answer, 500 at the last second). Wrong or no answer: 0.
+5. After each question the host sees the answer counts and the top 5; phones show correct/wrong, points and rank. **Next question** moves on, and the last one shows the final podium.
+
+Phones that lose connection (screen lock, switching apps) reconnect by themselves and keep their score. A game lives in server memory, so restarting or redeploying the server ends it.
 
 ## Run locally (Node 20+)
 ```
@@ -17,6 +26,7 @@ Open http://localhost:3000 and log in with the username and password from `.env`
 4. Environment variables: `ADMIN_USER`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `NODE_ENV=production`.
 
 ## Things to know
+- Live updates use WebSockets on `/ws` (works on Render, including the free tier). Only one game runs at a time.
 - **Questions are stored in `data/questions.json`.** On Render's free tier the disk is wiped on every redeploy and restart, so questions would be lost. Fix it with a persistent disk (paid, set `DATA_DIR` to its mount path), a database, or run this on a Raspberry Pi.
 - Free Render web services sleep when idle, and sleeping also clears login sessions.
 - There is one admin account, set through environment variables. Never put the password in the code.

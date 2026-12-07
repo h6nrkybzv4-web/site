@@ -6,6 +6,8 @@ const rateLimit = require('express-rate-limit');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const http = require('http');
+const { setupRealtime } = require('./lib/realtime');
 
 const { ADMIN_USER = 'admin', ADMIN_PASSWORD, SESSION_SECRET, NODE_ENV } = process.env;
 const PORT = process.env.PORT || 3000;
@@ -48,16 +50,24 @@ function clean(b = {}) {
 const app = express();
 app.set('trust proxy', 1); // Render sits behind a proxy
 app.disable('x-powered-by');
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      // allow the page to open a WebSocket back to this same host
+      connectSrc: ["'self'", (req) => `wss://${req.headers.host}`, (req) => `ws://${req.headers.host}`],
+    },
+  },
+}));
 app.use((req, res, next) => { res.set('X-Robots-Tag', 'noindex, nofollow'); next(); });
 app.use(express.json({ limit: '50kb' }));
-app.use(session({
+const sessionParser = session({
   name: 'sid',
   secret: SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   cookie: { httpOnly: true, sameSite: 'lax', secure: isProd, maxAge: 8 * 60 * 60 * 1000 },
-}));
+});
+app.use(sessionParser);
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -119,6 +129,13 @@ app.get('/admin', (req, res) =>
   req.session.admin ? res.sendFile(path.join(__dirname, 'views', 'admin.html')) : res.redirect('/login'));
 app.get('/login', (req, res) =>
   req.session.admin ? res.redirect('/admin') : res.sendFile(path.join(__dirname, 'views', 'login.html')));
+app.get('/host', (req, res) =>
+  req.session.admin ? res.sendFile(path.join(__dirname, 'views', 'host.html')) : res.redirect('/login'));
+app.get('/join', (req, res) => res.sendFile(path.join(__dirname, 'views', 'play.html')));
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.listen(PORT, () => console.log(`Quiz app running on port ${PORT}`));
+// --- live game (WebSockets) ---
+const server = http.createServer(app);
+setupRealtime({ app, server, sessionParser, requireAuth, loadQuestions: load });
+
+server.listen(PORT, () => console.log(`Quiz app running on port ${PORT}`));

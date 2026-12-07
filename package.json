@@ -4,7 +4,9 @@
   "private": true,
   "description": "Kahoot-style quiz app: admin login and question editor",
   "main": "server.js",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --env-file=.env server.js"
@@ -14,6 +16,8 @@
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
     "express-session": "^1.18.1",
-    "helmet": "^8.0.0"
+    "helmet": "^8.0.0",
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.1"
   }
 }

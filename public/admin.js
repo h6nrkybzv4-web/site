@@ -107,3 +107,17 @@ $('#logout').addEventListener('click', async () => {
 });
 
 api('/api/questions').then((q) => { questions = q; render(); }).catch((e) => flash(e.message, true));
+
+$('#startGame').addEventListener('click', async () => {
+  try {
+    const g = await api('/api/game');
+    if (g.active && g.phase !== 'ended') {
+      // a game is already running: go back to it instead of replacing it
+      location.href = '/host';
+      return;
+    }
+    if (!questions.length) { flash('Add at least one question before starting a game.', true); return; }
+    await api('/api/game', { method: 'POST' });
+    location.href = '/host';
+  } catch (e) { flash(e.message, true); }
+});

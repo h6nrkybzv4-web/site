@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Questions</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>Quiz questions</h1>
+    <button id="logout" class="ghost" type="button">Log out</button>
+  </header>
+  <main class="admin">
+    <form id="qform" class="card">
+      <h2 id="formTitle">New question</h2>
+      <label>Question <input name="text" maxlength="200" required></label>
+      <p class="hint">Fill in four answers and select the circle next to the correct one.</p>
+      <div class="ans"><input type="radio" name="correct" value="0" aria-label="Answer 1 is correct" required><input name="a0" maxlength="100" placeholder="Answer 1" aria-label="Answer 1" required></div>
+      <div class="ans"><input type="radio" name="correct" value="1" aria-label="Answer 2 is correct"><input name="a1" maxlength="100" placeholder="Answer 2" aria-label="Answer 2" required></div>
+      <div class="ans"><input type="radio" name="correct" value="2" aria-label="Answer 3 is correct"><input name="a2" maxlength="100" placeholder="Answer 3" aria-label="Answer 3" required></div>
+      <div class="ans"><input type="radio" name="correct" value="3" aria-label="Answer 4 is correct"><input name="a3" maxlength="100" placeholder="Answer 4" aria-label="Answer 4" required></div>
+      <label>Time limit (seconds) <input name="seconds" type="number" min="5" max="120" value="20" required></label>
+      <div class="row">
+        <button type="submit">Save question</button>
+        <button type="button" id="cancel" class="ghost" hidden>Cancel edit</button>
+      </div>
+      <p id="msg" role="status"></p>
+    </form>
+    <section>
+      <h2>Your questions (<span id="count">0</span>)</h2>
+      <ol id="list" class="qlist"></ol>
+    </section>
+  </main>
+  <script src="/admin.js"></script>
+</body>
+</html>

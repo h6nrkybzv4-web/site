@@ -114,7 +114,7 @@ app.delete('/api/questions/:id', requireAuth, (req, res) => {
 });
 
 // --- pages ---
-app.get('/', (req, res) => res.redirect('/admin'));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'views', 'home.html')));
 app.get('/admin', (req, res) =>
   req.session.admin ? res.sendFile(path.join(__dirname, 'views', 'admin.html')) : res.redirect('/login'));
 app.get('/login', (req, res) =>

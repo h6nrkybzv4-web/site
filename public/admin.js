@@ -103,7 +103,7 @@ form.addEventListener('submit', async (e) => {
 $('#cancel').addEventListener('click', () => { resetForm(); flash(''); });
 $('#logout').addEventListener('click', async () => {
   await fetch('/api/logout', { method: 'POST' });
-  location.href = '/login';
+  location.href = '/';
 });
 
 api('/api/questions').then((q) => { questions = q; render(); }).catch((e) => flash(e.message, true));

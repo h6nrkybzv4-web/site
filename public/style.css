@@ -1,7 +1,4 @@
-:root { color-scheme: light dark; --bg:#dde5dc; --ink:#17332a; --card:#f3f6f2; --line:#b9c8bb; --accent:#17332a; --on-accent:#f3f6f2; --err:#a1261a; --ok:#1f6b45; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg:#14241d; --ink:#dde5dc; --card:#1b3026; --line:#2f4a3c; --accent:#dde5dc; --on-accent:#14241d; --err:#ff9b8f; --ok:#8fd4ad; }
-}
+:root { color-scheme: dark; --bg:#2b2b2b; --ink:#e6e6e6; --card:#363636; --line:#4d4d4d; --accent:#e6e6e6; --on-accent:#2b2b2b; --err:#ff9b8f; --ok:#8fd4ad; }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:1rem/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; }
 body.center { min-height:100vh; display:grid; place-items:center; padding:1.5rem; }
@@ -31,3 +28,14 @@ button.danger { color:var(--err); }
 .error { color:var(--err); min-height:1.25rem; margin:0; }
 .ok { color:var(--ok); min-height:1.25rem; margin:0; }
 #msg { min-height:1.25rem; margin:0; }
+
+/* home page */
+.home { min-height:100vh; display:grid; place-items:center; padding:1.5rem; }
+.topright { position:fixed; top:1rem; right:1rem; }
+button.small { padding:.35rem .8rem; font-size:.9rem; }
+.logo { width:min(60vw,280px); height:auto; }
+dialog { padding:0; border:none; background:transparent; color:var(--ink); }
+dialog::backdrop { background:rgba(0,0,0,.6); }
+.dialog-head { display:flex; justify-content:space-between; align-items:center; }
+.dialog-head h2 { margin:0; }
+button.close { padding:.1rem .55rem; font-size:1.2rem; line-height:1; }
